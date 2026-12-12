@@ -1,0 +1,298 @@
+[
+  {
+    "id": "ČT1.cz",
+    "name": "ČT 1 FHD"
+  },
+  {
+    "id": "ČT2.cz",
+    "name": "ČT 2 FHD"
+  },
+  {
+    "id": "ČT24.cz",
+    "name": "ČT 24 FHD"
+  },
+  {
+    "id": "ČT.Sport.cz",
+    "name": "ČT Sport FHD"
+  },
+  {
+    "id": "ČT.Déčko.cz",
+    "name": "ČT:D FHD"
+  },
+  {
+    "id": "ČT.art.cz",
+    "name": "ČT art FHD"
+  },
+  {
+    "id": "CTSportPlus.cz",
+    "name": "ČT Sport Plus FHD"
+  },
+  {
+    "id": "Nova.cz",
+    "name": "Nova HD"
+  },
+  {
+    "id": "Nova.Cinema.cz",
+    "name": "Nova Cinema HD"
+  },
+  {
+    "id": "Nova.Action.cz",
+    "name": "Nova Action HD"
+  },
+  {
+    "id": "Nova.Fun.cz",
+    "name": "Nova Fun HD"
+  },
+  {
+    "id": "Nova.Gold.cz",
+    "name": "Nova Krimi HD"
+  },
+  {
+    "id": "Nova.Lady.cz",
+    "name": "Nova Lady HD"
+  },
+  {
+    "id": "NOVA.INT..cz",
+    "name": "Nova International"
+  },
+  {
+    "id": "Prima.cz",
+    "name": "Prima HD"
+  },
+  {
+    "id": "Prima.COOL.cz",
+    "name": "Prima COOL FHD"
+  },
+  {
+    "id": "Prima.Max.cz",
+    "name": "Prima MAX HD"
+  },
+  {
+    "id": "Prima.Zoom.cz",
+    "name": "Prima ZOOM HD"
+  },
+  {
+    "id": "Prima.Love.cz",
+    "name": "Prima Love HD"
+  },
+  {
+    "id": "Prima.LOVE.SK.cz",
+    "name": "Prima Love SK HD"
+  },
+  {
+    "id": "Prima.Krimi.cz",
+    "name": "Prima Krimi HD"
+  },
+  {
+    "id": "Prima.Star.cz",
+    "name": "Prima STAR HD"
+  },
+  {
+    "id": "Prima.Show.cz",
+    "name": "Prima Show HD"
+  },
+  {
+    "id": "CNN.Prima.News.cz",
+    "name": "CNN Prima News HD"
+  },
+  {
+    "id": "TV.Barrandov.cz",
+    "name": "TV Barrandov"
+  },
+  {
+    "id": "Kino.Barrandov.cz",
+    "name": "Kino Barrandov"
+  },
+  {
+    "id": "Barrandov.Krimi.cz",
+    "name": "Barrandov Krimi"
+  },
+  {
+    "id": "Jednotka.HD.sk",
+    "name": "Jednotka FHD"
+  },
+  {
+    "id": "Dvojka.HD.sk",
+    "name": "Dvojka FHD"
+  },
+  {
+    "id": ":24.HD.sk",
+    "name": "RTVS 24 FHD"
+  },
+  {
+    "id": ":ŠPORT.HD.sk",
+    "name": "RTVS Šport FHD"
+  },
+  {
+    "id": "TVNRSR.sk",
+    "name": "NR SR HD"
+  },
+  {
+    "id": "Markíza.HD.sk",
+    "name": "Markíza HD"
+  },
+  {
+    "id": "DAJTO.HD.sk",
+    "name": "Dajto HD"
+  },
+  {
+    "id": "Doma.HD.sk",
+    "name": "Doma HD"
+  },
+  {
+    "id": "Markíza.KRIMI.HD.sk",
+    "name": "Markíza Krimi HD"
+  },
+  {
+    "id": "Markíza.Klasik.HD.sk",
+    "name": "Markíza Klasik HD"
+  },
+  {
+    "id": "tnlive.sk",
+    "name": "Markíza TN Live FHD"
+  },
+  {
+    "id": "Markíza.International.cz",
+    "name": "Markíza International"
+  },
+  {
+    "id": "JOJ.HD.sk",
+    "name": "JOJ TV FHD"
+  },
+  {
+    "id": "Plus.HD.sk",
+    "name": "JOJ Plus FHD"
+  },
+  {
+    "id": "Wau.HD.sk",
+    "name": "WAU FHD"
+  },
+  {
+    "id": "JOJ.Family.cz",
+    "name": "JOJ Family FHD"
+  },
+  {
+    "id": "JOJ.Cinema.HD.sk",
+    "name": "JOJ Cinema FHD"
+  },
+  {
+    "id": "JOJ.24.HD.sk",
+    "name": "JOJ24 FHD"
+  },
+  {
+    "id": "JOJ.ŠPORT.HD.sk",
+    "name": "JOJ Šport FHD"
+  },
+  {
+    "id": "JOJKO.cz",
+    "name": "Jojko FHD"
+  },
+  {
+    "id": "CS.Film.cz",
+    "name": "CS Film / CS Horror FHD"
+  },
+  {
+    "id": "CS.Horror.cz",
+    "name": "CS Horror FHD"
+  },
+  {
+    "id": "CS.History.cz",
+    "name": "CS History FHD"
+  },
+  {
+    "id": "CS.Mystery.cz",
+    "name": "CS Mystery FHD"
+  },
+  {
+    "id": "HBO.HD.sk",
+    "name": "HBO FHD"
+  },
+  {
+    "id": "HBO.2.cz",
+    "name": "HBO 2 FHD"
+  },
+  {
+    "id": "HBO.3.cz",
+    "name": "HBO 3 FHD"
+  },
+  {
+    "id": "Cinemax.1.cz",
+    "name": "Cinemax FHD"
+  },
+  {
+    "id": "Cinemax.2.cz",
+    "name": "Cinemax 2 FHD"
+  },
+  {
+    "id": "Paramount.Network.cz",
+    "name": "Paramount Network"
+  },
+  {
+    "id": "Discovery.Channel.HD.sk",
+    "name": "Discovery FHD"
+  },
+  {
+    "id": "History.HD.sk",
+    "name": "History HD"
+  },
+  {
+    "id": "TLC.HD.sk",
+    "name": "TLC FHD"
+  },
+  {
+    "id": "NGC.HD.sk",
+    "name": "Nat Geo FHD"
+  },
+  {
+    "id": "NGC.Wild.HD.sk",
+    "name": "National Geographic Wild FHD"
+  },
+  {
+    "id": "Love.Nature.HD.sk",
+    "name": "Love Nature FHD"
+  },
+  {
+    "id": "Fishing.and.Hunting.sk",
+    "name": "Fishing and Hunting"
+  },
+  {
+    "id": "DVTV.EXTRA.HD.sk",
+    "name": "DVTV Extra FHD"
+  },
+  {
+    "id": "Televize.Seznam.HD.sk",
+    "name": "Seznam TV FHD"
+  },
+  {
+    "id": "TA3.HD.sk",
+    "name": "TA3"
+  },
+  {
+    "id": "Cartoon.Network.cz",
+    "name": "Cartoon Network FHD"
+  },
+  {
+    "id": "TV.Noe.cz",
+    "name": "TV NOE HD"
+  },
+  {
+    "id": "Lux.TV.HD.sk",
+    "name": "TV Lux FHD"
+  },
+  {
+    "id": "Sport1.HD.sk",
+    "name": "Sport 1 FHD"
+  },
+  {
+    "id": "Sport2.HD.sk",
+    "name": "Sport 2 FHD"
+  },
+  {
+    "id": "Auto.Motor.Sport.HD.sk",
+    "name": "AutoMotorSport FHD"
+  },
+  {
+    "id": "Golf.Channel.HD.sk",
+    "name": "Golf Channel"
+  }
+]
