@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""Low-memory XMLTV merger for the SK/CZ EPG GitHub Pages project."""
-import gzip
-import shutil
-import sqlite3
-import time
-import urllib.request
+"""Build a playlist-filtered XMLTV EPG using only channel IDs/names from channels.json."""
+import gzip, json, shutil, sqlite3, time, urllib.request
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -16,13 +12,16 @@ SOURCES = [
     ("epg.today Central Europe", "https://epg.today/free/centraleurope.xml.gz"),
     ("Free-EPG Slovakia", "https://free-epg.de/api/epg/sk.xml.gz"),
 ]
-WORK = Path(".work")
-OUT = Path("public/epg.xml")
+WORK, OUT = Path(".work"), Path("public/epg.xml")
 
 def tagname(tag):
     return tag.rsplit("}", 1)[-1]
 
 def main():
+    wanted_rows = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    wanted = {row["id"] for row in wanted_rows if row.get("id")}
+    if not wanted:
+        raise RuntimeError("channels.json contains no tvg-id values")
     WORK.mkdir(exist_ok=True)
     OUT.parent.mkdir(exist_ok=True)
     db = sqlite3.connect(WORK / "seen.sqlite")
@@ -52,22 +51,23 @@ def main():
                     for _, elem in ET.iterparse(str(xml), events=("end",)):
                         t = tagname(elem.tag)
                         if t == "channel":
-                            sc += 1
                             ident = elem.get("id", "")
-                            key = "C|" + ident
-                            if ident and db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
-                                out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
-                                channels += 1
+                            if ident in wanted:
+                                sc += 1
+                                if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", ("C|" + ident,)).rowcount:
+                                    out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
+                                    channels += 1
                         elif t == "programme":
-                            sp += 1
-                            title = "".join(c.text or "" for c in elem if tagname(c.tag) == "title")
-                            key = "P|" + "|".join((elem.get("channel", ""), elem.get("start", ""), elem.get("stop", ""), title))
-                            if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
-                                out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
-                                programmes += 1
+                            if elem.get("channel", "") in wanted:
+                                sp += 1
+                                title = "".join(c.text or "" for c in elem if tagname(c.tag) == "title")
+                                key = "P|" + "|".join((elem.get("channel", ""), elem.get("start", ""), elem.get("stop", ""), title))
+                                if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
+                                    out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
+                                    programmes += 1
                         elem.clear()
                     db.commit()
-                    source_report.append(f"OK {name}: {sc} channels, {sp} programmes")
+                    source_report.append(f"OK {name}: {sc} matched channels, {sp} matched programmes")
                     print(source_report[-1], flush=True)
                 except Exception as exc:
                     db.commit()
@@ -75,12 +75,13 @@ def main():
                     print(source_report[-1], flush=True)
             out.write(b"</tv>\n")
         if programmes == 0:
-            raise RuntimeError("No programme data received; existing published EPG was not replaced.")
+            raise RuntimeError("No matching programmes found; refusing to publish an empty EPG.")
         tmp.replace(OUT)
         status = [
             "Last successful update: " + time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
-            f"Unique channels: {channels}",
-            f"Unique programmes: {programmes}",
+            f"Playlist channels requested: {len(wanted)}",
+            f"Matched XMLTV channels: {channels}",
+            f"Matched programmes: {programmes}",
             *source_report,
         ]
         Path("public/status.txt").write_text("\n".join(status) + "\n", encoding="utf-8")
