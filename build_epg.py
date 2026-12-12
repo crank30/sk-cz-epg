@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Low-memory XMLTV merger for the SK/CZ EPG GitHub Pages project."""
-import gzip, shutil, sqlite3, time, urllib.request
+import gzip
+import shutil
+import sqlite3
+import time
+import urllib.request
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -29,7 +33,7 @@ def main():
     source_report = []
     try:
         with tmp.open("wb") as out:
-            out.write(b'<?xml version="1.0" encoding="UTF-8"?>\\n<tv generator-info-name="SK-CZ EPG GitHub">\\n')
+            out.write(b'<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="SK-CZ EPG GitHub">\n')
             for index, (name, url) in enumerate(SOURCES, 1):
                 raw, xml = WORK / f"{index}.download", WORK / f"{index}.xml"
                 try:
@@ -38,7 +42,7 @@ def main():
                         shutil.copyfileobj(response, dst, 256 * 1024)
                     with raw.open("rb") as f:
                         magic = f.read(2)
-                    if magic == b"\\x1f\\x8b":
+                    if magic == b"\x1f\x8b":
                         with gzip.open(raw, "rb") as src, xml.open("wb") as dst:
                             shutil.copyfileobj(src, dst, 256 * 1024)
                         raw.unlink(missing_ok=True)
@@ -52,14 +56,14 @@ def main():
                             ident = elem.get("id", "")
                             key = "C|" + ident
                             if ident and db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
-                                out.write(ET.tostring(elem, encoding="utf-8") + b"\\n")
+                                out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                                 channels += 1
                         elif t == "programme":
                             sp += 1
                             title = "".join(c.text or "" for c in elem if tagname(c.tag) == "title")
                             key = "P|" + "|".join((elem.get("channel", ""), elem.get("start", ""), elem.get("stop", ""), title))
                             if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
-                                out.write(ET.tostring(elem, encoding="utf-8") + b"\\n")
+                                out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                                 programmes += 1
                         elem.clear()
                     db.commit()
@@ -69,7 +73,7 @@ def main():
                     db.commit()
                     source_report.append(f"ERROR {name}: {str(exc)[:240]}")
                     print(source_report[-1], flush=True)
-            out.write(b"</tv>\\n")
+            out.write(b"</tv>\n")
         if programmes == 0:
             raise RuntimeError("No programme data received; existing published EPG was not replaced.")
         tmp.replace(OUT)
@@ -79,7 +83,7 @@ def main():
             f"Unique programmes: {programmes}",
             *source_report,
         ]
-        Path("public/status.txt").write_text("\\n".join(status) + "\\n", encoding="utf-8")
+        Path("public/status.txt").write_text("\n".join(status) + "\n", encoding="utf-8")
         print(f"SUCCESS: {channels} channels, {programmes} programmes, {OUT.stat().st_size} bytes", flush=True)
     finally:
         db.close()
