@@ -152,7 +152,14 @@ def main():
                                     # many XMLTV providers omit the lang attribute.
                                     langs = [(node.get("lang") or "").strip() for node in title_nodes]
                                     if all(langs):
+                                        elem.clear()
                                         continue
+                                    else:
+                                        # Remove explicitly foreign titles while retaining
+                                        # an untagged fallback title from the same entry.
+                                        for node, lang in zip(title_nodes, langs):
+                                            if lang:
+                                                elem.remove(node)
 
                                 # Deduplicate by channel and timeslot, not by translated title.
                                 # SK/CZ entries are encountered first; explicitly foreign
