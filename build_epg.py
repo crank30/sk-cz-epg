@@ -128,8 +128,28 @@ def main():
                             if target_id:
                                 sp += 1
                                 elem.set("channel", target_id)
-                                title = "".join(c.text or "" for c in elem if tagname(c.tag) == "title")
-                                key = "P|" + "|".join((target_id, elem.get("start", ""), elem.get("stop", ""), title))
+                                # Keep the best available title language in each programme.
+                                # Prefer Slovak, then Czech; if neither exists, retain the
+                                # provider's original title as a fallback.
+                                title_nodes = [c for c in elem if tagname(c.tag) == "title"]
+                                preferred = []
+                                for node in title_nodes:
+                                    lang = (node.get("lang") or "").lower().replace("_", "-")
+                                    if lang == "sk" or lang.startswith("sk-"):
+                                        preferred.append((0, node))
+                                    elif lang == "cs" or lang.startswith("cs-"):
+                                        preferred.append((1, node))
+                                if preferred:
+                                    best_rank = min(rank for rank, _ in preferred)
+                                    keep = next(node for rank, node in preferred if rank == best_rank)
+                                    for node in title_nodes:
+                                        if node is not keep:
+                                            elem.remove(node)
+
+                                # Deduplicate by channel and timeslot, not by translated title.
+                                # This prevents later international feeds from adding a
+                                # second foreign-language copy of the same programme.
+                                key = "P|" + "|".join((target_id, elem.get("start", ""), elem.get("stop", "")))
                                 if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
                                     pr_out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                                     programmes += 1
