@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build a playlist-filtered XMLTV EPG, preserving nested XMLTV fields."""
-import gzip, json, shutil, sqlite3, time, urllib.request
+"""Build a playlist-filtered XMLTV EPG with exact-ID and display-name matching."""
+import gzip, json, re, shutil, sqlite3, time, urllib.request, unicodedata
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -14,14 +14,63 @@ SOURCES = [
 ]
 WORK, OUT = Path(".work"), Path("public/epg.xml")
 
+# Alternate XMLTV display names used by common SK/CZ EPG providers.
+ALIASES = {
+    "Nova.Gold.cz": ["Nova Krimi", "Nova Gold"],
+    "Prima.COOL.cz": ["Prima Cool", "Prima COOL"],
+    "Prima.Max.cz": ["Prima Max", "Prima MAX"],
+    "Prima.Zoom.cz": ["Prima Zoom", "Prima ZOOM"],
+    "Prima.Love.cz": ["Prima Love"],
+    "Prima.LOVE.SK.cz": ["Prima Love SK"],
+    "TV.Barrandov.cz": ["Barrandov", "TV Barrandov"],
+    "Kino.Barrandov.cz": ["Kino Barrandov", "Barrandov Kino"],
+    "ČT1.cz": ["ČT1", "ČT 1", "CT1"],
+    "ČT2.cz": ["ČT2", "ČT 2", "CT2"],
+    "ČT24.cz": ["ČT24", "ČT 24", "CT24"],
+    "ČT.Sport.cz": ["ČT Sport", "CT Sport"],
+    "ČT.Déčko.cz": ["ČT:D", "Déčko", "CT D"],
+    "ČT.art.cz": ["ČT art", "CT art"],
+    "CTSportPlus.cz": ["ČT Sport Plus", "ČT Sport+"],
+    "Jednotka.HD.sk": ["Jednotka", "STVR 1", "RTVS 1"],
+    "Dvojka.HD.sk": ["Dvojka", "STVR 2", "RTVS 2"],
+    ":24.HD.sk": [":24", "STVR :24", "RTVS :24", "RTVS 24"],
+    ":ŠPORT.HD.sk": [":ŠPORT", ":Sport", "STVR Šport", "RTVS Šport"],
+}
+
 def tagname(tag):
     return tag.rsplit("}", 1)[-1]
 
+def norm(value):
+    value = unicodedata.normalize("NFKD", value or "")
+    value = "".join(c for c in value if not unicodedata.combining(c)).lower()
+    value = re.sub(r"\b(fhd|uhd|hd|sd|4k|hevc|sk|cz)\b", "", value)
+    return re.sub(r"[^a-z0-9]+", "", value)
+
+def display_names(elem):
+    return [child.text or "" for child in elem if tagname(child.tag) == "display-name"]
+
 def main():
-    wanted_rows = json.loads(Path("channels.json").read_text(encoding="utf-8"))
-    wanted = {row["id"] for row in wanted_rows if row.get("id")}
+    rows = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    wanted = {row["id"]: row for row in rows if row.get("id")}
     if not wanted:
         raise RuntimeError("channels.json contains no tvg-id values")
+
+    # Only use a display-name alias when it points to one playlist channel.
+    name_targets = {}
+    ambiguous = set()
+    for ident, row in wanted.items():
+        names = [row.get("name", ""), *ALIASES.get(ident, [])]
+        for name in names:
+            key = norm(name)
+            if not key:
+                continue
+            if key in name_targets and name_targets[key] != ident:
+                ambiguous.add(key)
+            else:
+                name_targets[key] = ident
+    for key in ambiguous:
+        name_targets.pop(key, None)
+
     WORK.mkdir(exist_ok=True)
     OUT.parent.mkdir(exist_ok=True)
     db = sqlite3.connect(WORK / "seen.sqlite")
@@ -30,6 +79,7 @@ def main():
     ch_tmp, pr_tmp = WORK / "channels.xmlpart", WORK / "programmes.xmlpart"
     channels = programmes = 0
     source_report = []
+    matched_ids = set()
     try:
         with ch_tmp.open("wb") as ch_out, pr_tmp.open("wb") as pr_out:
             for index, (name, url) in enumerate(SOURCES, 1):
@@ -46,23 +96,36 @@ def main():
                         raw.unlink(missing_ok=True)
                     else:
                         raw.replace(xml)
+
+                    source_map = {}
                     sc = sp = 0
                     for _, elem in ET.iterparse(str(xml), events=("end",)):
                         t = tagname(elem.tag)
                         if t == "channel":
-                            ident = elem.get("id", "")
-                            if ident in wanted:
+                            source_id = elem.get("id", "")
+                            target_id = source_id if source_id in wanted else None
+                            if target_id is None:
+                                for label in display_names(elem):
+                                    target_id = name_targets.get(norm(label))
+                                    if target_id:
+                                        break
+                            if target_id:
+                                source_map[source_id] = target_id
                                 sc += 1
-                                if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", ("C|" + ident,)).rowcount:
+                                if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", ("C|" + target_id,)).rowcount:
+                                    elem.set("id", target_id)
                                     ch_out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                                     channels += 1
+                                matched_ids.add(target_id)
                             elem.clear()
                         elif t == "programme":
-                            channel_id = elem.get("channel", "")
-                            if channel_id in wanted:
+                            source_id = elem.get("channel", "")
+                            target_id = source_map.get(source_id)
+                            if target_id:
                                 sp += 1
+                                elem.set("channel", target_id)
                                 title = "".join(c.text or "" for c in elem if tagname(c.tag) == "title")
-                                key = "P|" + "|".join((channel_id, elem.get("start", ""), elem.get("stop", ""), title))
+                                key = "P|" + "|".join((target_id, elem.get("start", ""), elem.get("stop", ""), title))
                                 if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
                                     pr_out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                                     programmes += 1
@@ -74,6 +137,7 @@ def main():
                     db.commit()
                     source_report.append(f"ERROR {name}: {str(exc)[:240]}")
                     print(source_report[-1], flush=True)
+
         if programmes == 0:
             raise RuntimeError("No matching programmes found; refusing to publish an empty EPG.")
         tmp = OUT.with_suffix(".xml.tmp")
@@ -84,11 +148,14 @@ def main():
             out.write(b"</tv>\n")
         ET.parse(tmp)
         tmp.replace(OUT)
+        missing = sorted(set(wanted) - matched_ids)
         status = [
             "Last successful update: " + time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
             f"Playlist channels requested: {len(wanted)}",
             f"Matched XMLTV channels: {channels}",
             f"Matched programmes: {programmes}",
+            f"Playlist channels with EPG: {len(matched_ids)}",
+            "Playlist channels without EPG: " + (", ".join(wanted[i].get("name", i) for i in missing) if missing else "none"),
             f"Output bytes: {OUT.stat().st_size}",
             *source_report,
         ]
