@@ -4,13 +4,17 @@ import gzip, json, re, shutil, sqlite3, time, urllib.request, unicodedata
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+# Prefer dedicated Slovak and Czech feeds before broad international
+# aggregators. When multiple feeds list the same programme slot, this makes
+# SK/CZ metadata appear first in the merged XMLTV for clients that choose the
+# first matching entry.
 SOURCES = [
-    ("EPGshare ALL SOURCES1", "https://epgshare01.online/epgshare01/epg_ripper_ALL_SOURCES1.xml.gz"),
-    ("Teleonline", "https://teleonline.github.io/epg/epg.xml.gz"),
     ("Open-EPG Slovakia", "https://www.open-epg.com/files/slovakia.xml.gz"),
-    ("Open-EPG Czech", "https://www.open-epg.com/files/czech.xml.gz"),
-    ("epg.today Central Europe", "https://epg.today/free/centraleurope.xml.gz"),
     ("Free-EPG Slovakia", "https://free-epg.de/api/epg/sk.xml.gz"),
+    ("Open-EPG Czech", "https://www.open-epg.com/files/czech.xml.gz"),
+    ("Teleonline", "https://teleonline.github.io/epg/epg.xml.gz"),
+    ("EPGshare ALL SOURCES1", "https://epgshare01.online/epgshare01/epg_ripper_ALL_SOURCES1.xml.gz"),
+    ("epg.today Central Europe", "https://epg.today/free/centraleurope.xml.gz"),
 ]
 WORK, OUT = Path(".work"), Path("public/epg.xml")
 
