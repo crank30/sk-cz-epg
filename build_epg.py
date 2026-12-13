@@ -145,10 +145,18 @@ def main():
                                     for node in title_nodes:
                                         if node is not keep:
                                             elem.remove(node)
+                                elif title_nodes:
+                                    # If every title is explicitly tagged with a
+                                    # non-SK/CZ language, do not publish that foreign
+                                    # title. Keep untagged titles as a fallback because
+                                    # many XMLTV providers omit the lang attribute.
+                                    langs = [(node.get("lang") or "").strip() for node in title_nodes]
+                                    if all(langs):
+                                        continue
 
                                 # Deduplicate by channel and timeslot, not by translated title.
-                                # This prevents later international feeds from adding a
-                                # second foreign-language copy of the same programme.
+                                # SK/CZ entries are encountered first; explicitly foreign
+                                # titles are skipped so a later valid SK/CZ entry can win.
                                 key = "P|" + "|".join((target_id, elem.get("start", ""), elem.get("stop", "")))
                                 if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
                                     pr_out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
