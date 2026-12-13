@@ -47,7 +47,7 @@ def tagname(tag):
 def norm(value):
     value = unicodedata.normalize("NFKD", value or "")
     value = "".join(c for c in value if not unicodedata.combining(c)).lower()
-    value = re.sub(r"\b(fhd|uhd|hd|sd|4k|hevc|sk|cz)\b", "", value)
+    value = re.sub(r"\b(fhd|uhd|hd|sd|4k|hevc|sk|cz|czech|czechia|republic|united|states|slovakia|slovak|poland|polish)\b", "", value)
     return re.sub(r"[^a-z0-9]+", "", value)
 
 def display_names(elem):
