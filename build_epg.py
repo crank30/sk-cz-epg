@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a playlist-filtered XMLTV EPG using only channel IDs/names from channels.json."""
+"""Build a playlist-filtered XMLTV EPG, preserving nested XMLTV fields."""
 import gzip, json, shutil, sqlite3, time, urllib.request
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -27,12 +27,11 @@ def main():
     db = sqlite3.connect(WORK / "seen.sqlite")
     db.execute("DROP TABLE IF EXISTS seen")
     db.execute("CREATE TABLE seen (k TEXT PRIMARY KEY)")
-    tmp = OUT.with_suffix(".xml.tmp")
+    ch_tmp, pr_tmp = WORK / "channels.xmlpart", WORK / "programmes.xmlpart"
     channels = programmes = 0
     source_report = []
     try:
-        with tmp.open("wb") as out:
-            out.write(b'<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="SK-CZ EPG GitHub">\n')
+        with ch_tmp.open("wb") as ch_out, pr_tmp.open("wb") as pr_out:
             for index, (name, url) in enumerate(SOURCES, 1):
                 raw, xml = WORK / f"{index}.download", WORK / f"{index}.xml"
                 try:
@@ -55,17 +54,19 @@ def main():
                             if ident in wanted:
                                 sc += 1
                                 if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", ("C|" + ident,)).rowcount:
-                                    out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
+                                    ch_out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                                     channels += 1
+                            elem.clear()
                         elif t == "programme":
-                            if elem.get("channel", "") in wanted:
+                            channel_id = elem.get("channel", "")
+                            if channel_id in wanted:
                                 sp += 1
                                 title = "".join(c.text or "" for c in elem if tagname(c.tag) == "title")
-                                key = "P|" + "|".join((elem.get("channel", ""), elem.get("start", ""), elem.get("stop", ""), title))
+                                key = "P|" + "|".join((channel_id, elem.get("start", ""), elem.get("stop", ""), title))
                                 if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
-                                    out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
+                                    pr_out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                                     programmes += 1
-                        elem.clear()
+                            elem.clear()
                     db.commit()
                     source_report.append(f"OK {name}: {sc} matched channels, {sp} matched programmes")
                     print(source_report[-1], flush=True)
@@ -73,15 +74,22 @@ def main():
                     db.commit()
                     source_report.append(f"ERROR {name}: {str(exc)[:240]}")
                     print(source_report[-1], flush=True)
-            out.write(b"</tv>\n")
         if programmes == 0:
             raise RuntimeError("No matching programmes found; refusing to publish an empty EPG.")
+        tmp = OUT.with_suffix(".xml.tmp")
+        with tmp.open("wb") as out, ch_tmp.open("rb") as ch_in, pr_tmp.open("rb") as pr_in:
+            out.write(b'<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="SK-CZ EPG GitHub">\n')
+            shutil.copyfileobj(ch_in, out, 256 * 1024)
+            shutil.copyfileobj(pr_in, out, 256 * 1024)
+            out.write(b"</tv>\n")
+        ET.parse(tmp)
         tmp.replace(OUT)
         status = [
             "Last successful update: " + time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
             f"Playlist channels requested: {len(wanted)}",
             f"Matched XMLTV channels: {channels}",
             f"Matched programmes: {programmes}",
+            f"Output bytes: {OUT.stat().st_size}",
             *source_report,
         ]
         Path("public/status.txt").write_text("\n".join(status) + "\n", encoding="utf-8")
