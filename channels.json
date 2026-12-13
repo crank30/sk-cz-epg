@@ -294,5 +294,229 @@
   {
     "id": "Golf.Channel.HD.sk",
     "name": "Golf Channel"
+  },
+  {
+    "id": "AnimalPlanet.cz@SD",
+    "name": "Animal Planet"
+  },
+  {
+    "id": "AXNBlack.us@CzechRepublic",
+    "name": "AXN Black"
+  },
+  {
+    "id": "AXNCEE.es@CzechRepublic",
+    "name": "AXN CEE"
+  },
+  {
+    "id": "AXNWhite.us@CzechRepublic",
+    "name": "AXN White"
+  },
+  {
+    "id": "Ballcasterz.cz@SD",
+    "name": "Ballcasterz"
+  },
+  {
+    "id": "CT24.cz@SD",
+    "name": "CT24"
+  },
+  {
+    "id": "DisneyChannel.cz@SD",
+    "name": "Disney Channel"
+  },
+  {
+    "id": "ElektrikaTV.cz@SD",
+    "name": "Elektrika TV"
+  },
+  {
+    "id": "Eurosport4KCzechia.cz@UHD",
+    "name": "Eurosport 4K"
+  },
+  {
+    "id": "FilmPlus.cz@SD",
+    "name": "Film+"
+  },
+  {
+    "id": "FILMBOXPlusComedy.pl@Czechia",
+    "name": "FILMBOX+ Comedy"
+  },
+  {
+    "id": "FILMBOXPlusEmotion.pl@Czechia",
+    "name": "FILMBOX+ Emotion"
+  },
+  {
+    "id": "FILMBOXPlusHits.pl@Czechia",
+    "name": "FILMBOX+ Hits"
+  },
+  {
+    "id": "FILMBOXPlusLoveCrime.pl@Czechia",
+    "name": "FILMBOX+ Love & Crime"
+  },
+  {
+    "id": "FILMBOXPlusOne.pl@Czechia",
+    "name": "FILMBOX+ One"
+  },
+  {
+    "id": "FoodNetwork.cz@SD",
+    "name": "Food Network"
+  },
+  {
+    "id": "HAHATV.sk@SD",
+    "name": "HAHA TV"
+  },
+  {
+    "id": "HGTV.cz@SD",
+    "name": "HGTV"
+  },
+  {
+    "id": "History2.cz@SD",
+    "name": "History2"
+  },
+  {
+    "id": "InvestigationDiscovery.cz@SD",
+    "name": "Investigation Discovery"
+  },
+  {
+    "id": "JC1.cz@SD",
+    "name": "JC1"
+  },
+  {
+    "id": "Jihoceskatelevize.cz@SD",
+    "name": "Jihoceska televize"
+  },
+  {
+    "id": "KVIFFTV.cz@SD",
+    "name": "KVIFF TV"
+  },
+  {
+    "id": "LoveNature.ca@4KCzechia",
+    "name": "Love Nature"
+  },
+  {
+    "id": "MinimaxCEE.cz@SD",
+    "name": "Minimax CEE"
+  },
+  {
+    "id": "MnauTV.cz@SD",
+    "name": "Mnau TV"
+  },
+  {
+    "id": "NickJr.cz@SD",
+    "name": "Nick Jr."
+  },
+  {
+    "id": "Nickelodeon.cz@SD",
+    "name": "Nickelodeon"
+  },
+  {
+    "id": "Nicktoons.cz@SD",
+    "name": "Nicktoons"
+  },
+  {
+    "id": "PlzenTV.cz@SD",
+    "name": "Plzen TV"
+  },
+  {
+    "id": "PolarTV.cz@SD",
+    "name": "Polar TV"
+  },
+  {
+    "id": "PrimaSportCzechia.cz@SD",
+    "name": "Prima Sport"
+  },
+  {
+    "id": "Spektrum.cz@SD",
+    "name": "Spektrum"
+  },
+  {
+    "id": "SpektrumHome.cz@SD",
+    "name": "Spektrum Home"
+  },
+  {
+    "id": "TelevizeSeznam.cz@SD",
+    "name": "Televize Seznam"
+  },
+  {
+    "id": "TravelChannel.cz@SD",
+    "name": "Travel Channel"
+  },
+  {
+    "id": "TVBrno1.cz@SD",
+    "name": "TV Brno 1"
+  },
+  {
+    "id": "TVPaprika.cz@SD",
+    "name": "TV Paprika"
+  },
+  {
+    "id": "UpNetwork.cz@SD",
+    "name": "Up Network"
+  },
+  {
+    "id": "UTV.cz@SD",
+    "name": "UTV"
+  },
+  {
+    "id": "ViasatExplore.cz@SD",
+    "name": "Viasat Explore"
+  },
+  {
+    "id": "ViasatHistory.cz@SD",
+    "name": "Viasat History"
+  },
+  {
+    "id": "ViasatNature.cz@SD",
+    "name": "Viasat Nature"
+  },
+  {
+    "id": "VychodoceskaTV.cz@SD",
+    "name": "Vychodoceska TV"
+  },
+  {
+    "id": "WarnerTV.cz@SD",
+    "name": "Warner TV"
+  },
+  {
+    "id": "YachtingTV.cz@SD",
+    "name": "Yachting TV"
+  },
+  {
+    "id": "MusicBoxClassic.cz@SD",
+    "name": "Music Box Classic"
+  },
+  {
+    "id": "MusicBoxDance.cz@SD",
+    "name": "Music Box Dance"
+  },
+  {
+    "id": "MusicBoxHits.cz@SD",
+    "name": "Music Box Hits"
+  },
+  {
+    "id": "MusicBoxSexy.cz@SD",
+    "name": "Music Box Sexy"
+  },
+  {
+    "id": "Ocko.cz@SD",
+    "name": "Očko"
+  },
+  {
+    "id": "OckoBlack.cz@SD",
+    "name": "Očko Black"
+  },
+  {
+    "id": "OckoExpres.cz@SD",
+    "name": "Očko Expres"
+  },
+  {
+    "id": "OckoGold.cz@SD",
+    "name": "Očko Gold"
+  },
+  {
+    "id": "OckoStar.cz@SD",
+    "name": "Očko Star"
+  },
+  {
+    "id": "SlagerOriginal.cz@SD",
+    "name": "Šláger Original"
   }
 ]
