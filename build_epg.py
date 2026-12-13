@@ -80,6 +80,7 @@ def main():
     db = sqlite3.connect(WORK / "seen.sqlite")
     db.execute("DROP TABLE IF EXISTS seen")
     db.execute("CREATE TABLE seen (k TEXT PRIMARY KEY)")
+    db.execute("CREATE TABLE programme_rows (k TEXT PRIMARY KEY, xml BLOB NOT NULL)")
     ch_tmp, pr_tmp = WORK / "channels.xmlpart", WORK / "programmes.xmlpart"
     channels = programmes = 0
     source_report = []
@@ -161,12 +162,25 @@ def main():
                                             if lang:
                                                 elem.remove(node)
 
-                                # Deduplicate by channel and timeslot, not by translated title.
-                                # SK/CZ entries are encountered first; explicitly foreign
-                                # titles are skipped so a later valid SK/CZ entry can win.
+                                # Merge duplicate timeslots instead of discarding later
+                                # feeds: they may contain the missing synopsis/subtitle.
                                 key = "P|" + "|".join((target_id, elem.get("start", ""), elem.get("stop", "")))
-                                if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (key,)).rowcount:
-                                    pr_out.write(ET.tostring(elem, encoding="utf-8") + b"\n")
+                                existing = db.execute("SELECT xml FROM programme_rows WHERE k=?", (key,)).fetchone()
+                                if existing:
+                                    base = ET.fromstring(existing[0])
+                                    present = {tagname(child.tag) for child in base}
+                                    for child in elem:
+                                        child_tag = tagname(child.tag)
+                                        if child_tag in ("desc", "sub-title", "category") and child_tag not in present:
+                                            lang = (child.get("lang") or "").lower().replace("_", "-")
+                                            if not lang or lang == "sk" or lang.startswith("sk-") or lang == "cs" or lang.startswith("cs-"):
+                                                base.append(child)
+                                                present.add(child_tag)
+                                    db.execute("UPDATE programme_rows SET xml=? WHERE k=?",
+                                               (ET.tostring(base, encoding="utf-8"), key))
+                                else:
+                                    db.execute("INSERT INTO programme_rows VALUES (?, ?)",
+                                               (key, ET.tostring(elem, encoding="utf-8")))
                                     programmes += 1
                             elem.clear()
                     db.commit()
@@ -179,6 +193,9 @@ def main():
 
         if programmes == 0:
             raise RuntimeError("No matching programmes found; refusing to publish an empty EPG.")
+        with pr_tmp.open("wb") as pr_out:
+            for (programme_xml,) in db.execute("SELECT xml FROM programme_rows ORDER BY rowid"):
+                pr_out.write(programme_xml + b"\n")
         tmp = OUT.with_suffix(".xml.tmp")
         with tmp.open("wb") as out, ch_tmp.open("rb") as ch_in, pr_tmp.open("rb") as pr_in:
             out.write(b'<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="SK-CZ EPG GitHub">\n')
